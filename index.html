@@ -1,24 +1,159 @@
-const progress = document.getElementById("readingProgress");
-window.addEventListener("scroll", () => {
-  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-  const pct = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
-  progress.style.width = `${pct}%`;
-});
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A staff-engineer field guide to designing, operating, evaluating and scaling production RAG systems." />
+  <title>RAG in Production — AI Engineering Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="brand-mark">AJ</span><span>AI Engineering <b>Journal</b></span></a>
+    <nav><a href="#architecture">Architecture</a><a href="#retrieval">Retrieval</a><a href="#evaluation">Evaluation</a><a href="#operations">Operations</a></nav>
+    <a class="top-cta" href="#blueprint">System blueprint <span>↗</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+  </header>
 
-const menuToggle = document.getElementById("menuToggle");
-const nav = document.querySelector(".topbar nav");
-menuToggle?.addEventListener("click", () => nav.classList.toggle("open"));
-nav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => nav.classList.remove("open")));
+  <main id="top">
+    <section class="hero">
+      <div class="hero-art" aria-label="Illustration of a production retrieval pipeline">
+        <div class="art-label mono">SYSTEMS GUIDE / 001</div>
+        <div class="art-flow">
+          <div class="art-node docs"><span class="node-icon">▤</span><b>Knowledge</b><small>PDF · HTML · DB</small></div>
+          <div class="art-arrow">→</div>
+          <div class="art-node process"><span class="node-icon">⌘</span><b>Retrieval</b><small>Dense + sparse</small></div>
+          <div class="art-arrow">→</div>
+          <div class="art-node answer"><span class="node-icon">✳</span><b>Grounded answer</b><small>Evidence + citations</small></div>
+        </div>
+        <div class="art-bottom"><span>INGEST</span><span>INDEX</span><span>RETRIEVE</span><span>GENERATE</span><span>OBSERVE</span></div>
+      </div>
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> STAFF ENGINEER FIELD GUIDE <span>·</span> 18 MIN READ</div>
+        <h1>RAG is not a chatbot.<br><em>It is a production system.</em></h1>
+        <p class="hero-deck">A practical architecture guide to building retrieval-augmented generation that stays relevant, grounded, observable and fast under real workloads.</p>
+        <div class="hero-meta"><div class="avatar">AE</div><div><b>AI Engineering Journal</b><small>Architecture · Reliability · Applied AI</small></div><span class="meta-divider"></span><span class="mono">UPDATED DEC 2026</span></div>
+        <a class="scroll-link" href="#thesis">READ THE DESIGN <span>↓</span></a>
+      </div>
+      <div class="hero-index mono">FIELD NOTE 01 / 08</div>
+    </section>
 
-document.querySelectorAll("[data-copy]").forEach(button => {
-  button.addEventListener("click", async () => {
-    const value = button.dataset.copy;
-    try {
-      await navigator.clipboard.writeText(value);
-      button.textContent = "Copied";
-      setTimeout(() => button.textContent = "Copy formula", 1400);
-    } catch {
-      button.textContent = value;
-    }
-  });
-});
+    <section class="thesis section-wrap" id="thesis">
+      <div class="section-kicker">00 / THE THESIS</div>
+      <div class="thesis-grid">
+        <h2>The hard part is not generating text. <span>It is retrieving the right evidence, at the right cost, with a measurable quality bar.</span></h2>
+        <div class="thesis-aside"><p>A demo proves that components connect. Production engineering proves that the system behaves predictably when documents change, traffic spikes, dependencies fail and users ask questions the corpus cannot answer.</p><div class="callout-line">DESIGN FOR FAILURE. MEASURE THE WHOLE JOURNEY.</div></div>
+      </div>
+    </section>
+
+    <section class="section-wrap" id="architecture">
+      <div class="section-heading"><div><div class="section-kicker">01 / SYSTEM ARCHITECTURE</div><h2>Separate the write path<br>from the read path.</h2></div><p>Ingestion is asynchronous and throughput-oriented. Query serving is latency-sensitive. Treating them as one request flow creates fragile systems.</p></div>
+      <div class="architecture-card">
+        <div class="diagram-top"><span class="mono">REFERENCE ARCHITECTURE / HIGH LEVEL</span><span class="status-pill"><i></i> DESIGN VIEW</span></div>
+        <div class="diagram-lanes">
+          <div class="lane-label"><span>01</span> WRITE PATH <small>Asynchronous ingestion</small></div>
+          <div class="pipeline write">
+            <div class="pipe-box"><b>Sources</b><small>Files · URLs · DB</small></div><span class="pipe-arrow">→</span>
+            <div class="pipe-box"><b>Parse & normalize</b><small>OCR · layout · clean</small></div><span class="pipe-arrow">→</span>
+            <div class="pipe-box"><b>Chunk & enrich</b><small>Structure · metadata</small></div><span class="pipe-arrow">→</span>
+            <div class="pipe-box accent-box"><b>Embed & index</b><small>Dense + sparse</small></div>
+          </div>
+          <div class="storage-row"><span class="storage-label">DURABLE STORES</span><div class="store">Object storage <small>Original documents</small></div><div class="store">Metadata DB <small>ACL · versions · jobs</small></div><div class="store">Search index <small>Vector + lexical</small></div></div>
+          <div class="lane-label read-label"><span>02</span> READ PATH <small>Online query serving</small></div>
+          <div class="pipeline read">
+            <div class="pipe-box"><b>API gateway</b><small>Auth · quota</small></div><span class="pipe-arrow">→</span>
+            <div class="pipe-box"><b>Query planner</b><small>Rewrite · route</small></div><span class="pipe-arrow">→</span>
+            <div class="pipe-box accent-box"><b>Retrieve & fuse</b><small>Dense + BM25</small></div><span class="pipe-arrow">→</span>
+            <div class="pipe-box"><b>Rerank</b><small>Top candidates</small></div><span class="pipe-arrow">→</span>
+            <div class="pipe-box"><b>Generate</b><small>Grounded answer</small></div>
+          </div>
+          <div class="observability"><span>↳</span> Cross-cutting: traces · logs · metrics · evaluations · feedback · cost controls</div>
+        </div>
+        <div class="diagram-caption">The query path reads only published index versions. The ingestion path builds a new version and promotes it after validation.</div>
+      </div>
+      <div class="principle-grid">
+        <article><span class="principle-num">A</span><h3>Version your corpus</h3><p>Keep source version, parser version, chunking config and embedding model version. Re-indexing should be reproducible and reversible.</p></article>
+        <article><span class="principle-num">B</span><h3>Publish atomically</h3><p>Build a new index in the background, validate it, then switch an alias. Never expose a half-built corpus to live queries.</p></article>
+        <article><span class="principle-num">C</span><h3>Enforce access at retrieval</h3><p>Tenant and document permissions must constrain candidate retrieval before context reaches the model—not merely hide citations later.</p></article>
+      </div>
+    </section>
+
+    <section class="dark-section" id="retrieval">
+      <div class="section-wrap">
+        <div class="section-heading light-heading"><div><div class="section-kicker">02 / RETRIEVAL DESIGN</div><h2>Recall first.<br><em>Precision next.</em></h2></div><p>Do not treat “vector search” as the whole retrieval strategy. Different query shapes need different signals.</p></div>
+        <div class="retrieval-grid">
+          <article class="retrieval-card"><div class="retrieval-tag">DENSE</div><div class="retrieval-symbol">◉</div><h3>Semantic retrieval</h3><p>Embeddings retrieve conceptually related passages even when wording differs.</p><ul><li>Natural-language questions</li><li>Conceptual similarity</li><li>Paraphrases and synonyms</li></ul><div class="tradeoff">Watch for weak exact-match behavior on IDs, codes and rare names.</div></article>
+          <article class="retrieval-card"><div class="retrieval-tag">SPARSE</div><div class="retrieval-symbol">⌕</div><h3>Lexical retrieval</h3><p>BM25 scores documents using term frequency, inverse document frequency and length normalization.</p><ul><li>Error codes and identifiers</li><li>Product names and acronyms</li><li>Exact phrase signals</li></ul><div class="tradeoff">Watch for vocabulary mismatch and paraphrased questions.</div></article>
+          <article class="retrieval-card featured"><div class="retrieval-tag">HYBRID</div><div class="retrieval-symbol">⟷</div><h3>Fuse the signals</h3><p>Run dense and sparse retrieval, then combine rankings using a method such as Reciprocal Rank Fusion.</p><ul><li>Complementary candidate sets</li><li>Configurable weights or RRF</li><li>Rerank a bounded candidate pool</li></ul><div class="tradeoff">More moving parts. Prove the quality gain against added latency and cost.</div></article>
+        </div>
+        <div class="code-panel"><div class="code-head"><span>RRF / RANK FUSION</span><button class="copy-btn" data-copy="score(d) = Σ 1 / (k + rank_i(d))">Copy formula</button></div><code>score(d) = Σ 1 / (k + rankᵢ(d))</code><p>RRF combines result ranks without requiring dense and sparse scores to share the same scale. Tune the candidate depth and <code>k</code> on a representative evaluation set.</p></div>
+      </div>
+    </section>
+
+    <section class="section-wrap" id="chunking">
+      <div class="section-heading"><div><div class="section-kicker">03 / DATA PREPARATION</div><h2>Chunk around meaning,<br>not arbitrary length.</h2></div><p>Chunking is a retrieval design decision. Preserve structure and provenance so the system can return evidence that a person can inspect.</p></div>
+      <div class="chunk-layout">
+        <div class="chunk-visual">
+          <div class="doc-sheet"><div class="doc-title">EMPLOYEE HANDBOOK</div><div class="doc-rule"></div><div class="doc-line long"></div><div class="doc-line"></div><div class="doc-line mid"></div><div class="doc-section">4. LEAVE POLICY</div><div class="doc-line long"></div><div class="doc-line mid"></div><div class="doc-highlight">Eligible employees may request annual leave through the HR portal.</div><div class="doc-line long"></div><div class="doc-line short"></div></div>
+          <div class="chunk-bracket"></div>
+          <div class="chunk-stack"><div class="chunk c1">Chunk 01 <small>Page 11 · Section 3</small></div><div class="chunk c2">Chunk 02 <small>Page 12 · Section 4</small></div><div class="chunk c3">Chunk 03 <small>Page 12 · Section 4.1</small></div></div>
+        </div>
+        <div class="chunk-copy"><div class="mini-label">RECOMMENDED PIPELINE</div><ol class="number-list"><li><b>Parse structure</b><span>Retain headings, tables, page numbers and source offsets.</span></li><li><b>Split by semantic boundaries</b><span>Prefer sections and paragraphs; apply token limits as a guardrail.</span></li><li><b>Attach metadata</b><span>Document ID, tenant, ACL, version, page and content type.</span></li><li><b>Evaluate chunk variants</b><span>Compare chunk size, overlap and retrieval quality on fixed queries.</span></li></ol><div class="warning-note"><b>Do not cargo-cult chunk sizes.</b> 500 tokens with 100 overlap is only a starting hypothesis. Tables, code, policies and long-form prose need different treatment.</div></div>
+      </div>
+    </section>
+
+    <section class="soft-section" id="evaluation">
+      <div class="section-wrap">
+        <div class="section-heading"><div><div class="section-kicker">04 / QUALITY ENGINEERING</div><h2>If you cannot evaluate it,<br>you cannot improve it.</h2></div><p>Build a fixed, versioned evaluation set before tuning retrieval. Keep quality, latency and cost visible together.</p></div>
+        <div class="eval-grid">
+          <div class="eval-table-wrap"><div class="mini-label">CORE RAG EVALUATION SIGNALS</div><table><thead><tr><th>Metric</th><th>Question it answers</th></tr></thead><tbody><tr><td><b>Recall@K</b></td><td>Did we retrieve the relevant evidence?</td></tr><tr><td><b>Precision@K</b></td><td>How much of the retrieved set is relevant?</td></tr><tr><td><b>MRR / NDCG</b></td><td>Are relevant results ranked near the top?</td></tr><tr><td><b>Faithfulness</b></td><td>Is the answer supported by its context?</td></tr><tr><td><b>Answer relevance</b></td><td>Does the answer address the question?</td></tr><tr><td><b>Abstention quality</b></td><td>Does it refuse when evidence is insufficient?</td></tr></tbody></table></div>
+          <div class="eval-side"><div class="mini-label">EXPERIMENT DISCIPLINE</div><div class="experiment-step"><span>01</span><div><b>Freeze the dataset</b><small>Questions, expected evidence and reference answers.</small></div></div><div class="experiment-step"><span>02</span><div><b>Change one variable</b><small>Chunking, embedding, top-K, fusion or reranker.</small></div></div><div class="experiment-step"><span>03</span><div><b>Compare paired results</b><small>Quality, p95/p99, token usage and cost per query.</small></div></div><div class="experiment-step"><span>04</span><div><b>Promote with a gate</b><small>Ship only when quality and operational thresholds pass.</small></div></div></div>
+        </div>
+        <div class="metric-note"><b>Metric caution</b><span>RAGAS-style metrics are useful diagnostics, not ground truth. Calibrate automated judges against human-reviewed examples and track regressions by query category.</span></div>
+      </div>
+    </section>
+
+    <section class="section-wrap" id="operations">
+      <div class="section-heading"><div><div class="section-kicker">05 / RELIABILITY & PERFORMANCE</div><h2>Optimize the tail,<br>not the headline average.</h2></div><p>P99 is a user-experience and capacity signal. Instrument each stage so slow requests can be explained, not guessed at.</p></div>
+      <div class="latency-panel">
+        <div class="latency-intro"><div class="mini-label">ILLUSTRATIVE SERVICE OBJECTIVE</div><div class="big-stat">P99 <span>≤ 2.0s</span></div><p>This is an example target for a retrieval API—not a universal RAG SLO. Full answer generation may have a separate streaming and completion objective.</p><div class="slo-chip">MEASURE BY ENDPOINT + WORKLOAD</div></div>
+        <div class="latency-bars"><div class="latency-row"><div><b>P50</b><small>Typical request</small></div><div class="bar-track"><span style="width:24%"></span></div><strong>180 ms</strong></div><div class="latency-row"><div><b>P95</b><small>Tail requests</small></div><div class="bar-track"><span style="width:66%"></span></div><strong>900 ms</strong></div><div class="latency-row"><div><b>P99</b><small>Extreme tail</small></div><div class="bar-track"><span style="width:100%"></span></div><strong>2.0 s</strong></div><p class="chart-caption">Illustrative distribution. Percentiles are computed from request-level observations over a defined window.</p></div>
+      </div>
+      <div class="ops-grid">
+        <article><span class="ops-icon">⌁</span><h3>Trace the critical path</h3><p>Propagate one trace ID across API, query planning, vector DB, reranker and model provider. Record stage timings and queue wait separately.</p></article>
+        <article><span class="ops-icon">▦</span><h3>Bound every dependency</h3><p>Set deadlines, connection pools, concurrency limits and cancellation. Avoid unbounded queues and retries that amplify overload.</p></article>
+        <article><span class="ops-icon">◈</span><h3>Cache with correctness</h3><p>Cache embeddings or retrieval results where safe. Include tenant, ACL, corpus version and query normalization in cache keys.</p></article>
+        <article><span class="ops-icon">↗</span><h3>Load-test realistic traffic</h3><p>Use k6 or Locust with burst patterns, long-tail queries, cold caches and dependency degradation. Track errors alongside latency.</p></article>
+      </div>
+      <div class="incident-box"><div class="incident-label">STAFF ENGINEER CHECK</div><h3>When P99 jumps from 1s to 6s, what do you do?</h3><p>Do not immediately add machines. Compare traces by slow and normal requests; inspect queueing, connection acquisition, retries, lock contention, payload size and provider latency. Find the stage responsible, form a hypothesis, change one thing, then replay the same workload.</p></div>
+    </section>
+
+    <section class="dark-section blueprint-section" id="blueprint">
+      <div class="section-wrap">
+        <div class="section-kicker">06 / BUILD PLAN</div><h2>Ship the smallest<br><em>credible production slice.</em></h2>
+        <p class="blueprint-lead">A staff-level design is not a list of fashionable tools. It is a staged plan with explicit trade-offs, failure handling and acceptance criteria.</p>
+        <div class="roadmap">
+          <article><span>PHASE 01</span><h3>Reliable baseline</h3><p>One tenant, one corpus, async ingestion, versioned chunks, vector retrieval, citations and a basic query API.</p><small>EXIT: repeatable ingestion + source-grounded answers.</small></article>
+          <article><span>PHASE 02</span><h3>Retrieval quality</h3><p>Add BM25, hybrid fusion, reranking and a versioned evaluation dataset. Compare configurations, not anecdotes.</p><small>EXIT: quality gates on representative queries.</small></article>
+          <article><span>PHASE 03</span><h3>Production controls</h3><p>Tenant isolation, ACL filtering, quotas, observability, retries with budgets, timeouts and load testing.</p><small>EXIT: tested SLOs + operational runbooks.</small></article>
+          <article><span>PHASE 04</span><h3>Scale deliberately</h3><p>Partitioning, caching, autoscaling, model routing and agentic workflows only where measured needs justify them.</p><small>EXIT: proven capacity and cost envelope.</small></article>
+        </div>
+        <div class="decision-title">Architecture decisions worth documenting</div>
+        <div class="decision-list"><div><b>Vector store</b><span>Choose based on filtering, scale, operations, backup and latency—not popularity.</span></div><div><b>Embedding model</b><span>Benchmark domain recall, multilingual behavior, dimension and inference cost.</span></div><div><b>Reranker</b><span>Use when measured ranking gains justify the extra hop and compute.</span></div><div><b>Agents</b><span>Use deterministic orchestration for known workflows; agents for genuinely dynamic tool selection.</span></div></div>
+      </div>
+    </section>
+
+    <section class="section-wrap final-section">
+      <div class="section-kicker">07 / THE TAKEAWAY</div><div class="final-quote">A production RAG system is a <em>knowledge pipeline</em> with a language model at the end—not a language model with a vector database attached.</div>
+      <p>Start with a measurable baseline. Preserve provenance. Enforce access before generation. Evaluate retrieval and answers separately. Optimize the slowest part of the critical path. Add complexity only when evidence says it is needed.</p>
+      <div class="author-card"><div class="author-avatar">AE</div><div><b>AI Engineering Journal</b><span>Practical system design for engineers building AI products.</span></div><a href="#top">BACK TO TOP ↑</a></div>
+    </section>
+  </main>
+  <footer><span>© 2026 AI ENGINEERING JOURNAL</span><span>BUILT FOR ENGINEERS WHO SHIP</span><span class="mono">RAG / SYSTEM DESIGN / FIELD GUIDE</span></footer>
+  <script src="app.js"></script>
+</body>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </html>
