@@ -58,25 +58,12 @@ Optional local server:
 ```bash
 python -m http.server 8000
 # open http://localhost:8000
-```
 
-## Deploy on GitHub Pages
 
-1. Push the files to the root of your repository.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select the `main` branch and the `/ (root)` folder, then **Save**.
-5. Your site will be live at `https://<your-username>.github.io/<your-repo>/`.
-
-## Customize
-
-- **Author name and branding**: edit the topbar, hero and footer in `index.html`.
-- **Colors and fonts**: edit the styles in `styles.css`.
-- **Content**: edit the sections in `index.html`.
 
 ## Notes
 
 - The latency values (P50 180 ms, P95 900 ms, P99 2.0 s) are **illustrative examples, not benchmark claims**. Replace them with measured results before using this as a real case study.
-- Fonts load from Google Fonts, so an internet connection is needed to see them as designed.
+
 
 
