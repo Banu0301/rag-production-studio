@@ -79,6 +79,4 @@ python -m http.server 8000
 - The latency values (P50 180 ms, P95 900 ms, P99 2.0 s) are **illustrative examples, not benchmark claims**. Replace them with measured results before using this as a real case study.
 - Fonts load from Google Fonts, so an internet connection is needed to see them as designed.
 
-## License
 
-Add a license of your choice, for example [MIT](https://choosealicense.com/licenses/mit/).
