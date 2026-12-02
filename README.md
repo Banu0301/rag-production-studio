@@ -19,51 +19,8 @@ A responsive, editorial-style technical guide to designing, evaluating and opera
 | 06 | Build plan | 4-phase roadmap and architecture decisions |
 | 07 | Takeaway | Summary principles |
 
-## Features
-
-- Reading-progress bar that fills as you scroll
-- Responsive layout with a mobile navigation menu
-- One-click "Copy formula" button for the RRF formula
-- Architecture diagrams built purely with HTML/CSS
-- Light and dark sections for visual rhythm
-
-## Tech stack
-
-- **HTML5**: semantic article structure
-- **CSS3**: custom responsive design (flexbox and grid)
-- **Vanilla JavaScript**: scroll progress, menu toggle, clipboard copy
-- **Google Fonts**: DM Sans, DM Mono, Space Grotesk
-
-## Project structure
-
-```
-rag_production_studio/
-├── index.html    # Page structure and content
-├── styles.css    # Responsive editorial design
-├── app.js        # Reading progress, mobile nav, copy button
-└── README.md
-```
-
-## Run locally
-
-```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
-```
-
-Then open `index.html` in any modern browser.
-
-Optional local server:
-
-```bash
-python -m http.server 8000
-# open http://localhost:8000
 
 
-
-## Notes
-
-- The latency values (P50 180 ms, P95 900 ms, P99 2.0 s) are **illustrative examples, not benchmark claims**. Replace them with measured results before using this as a real case study.
 
 
 
